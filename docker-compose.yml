@@ -9,9 +9,26 @@ services:
     volumes:
       - qdrant_storage:/qdrant/storage
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: lexgate_ollama
+    restart: unless-stopped
+    environment:
+      # 8GB-RAM-friendly caps: avoid parallel KV-cache spikes and evict idle weights after 5m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_KEEP_ALIVE: "5m"
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  # Optional full-stack containers (the Node server already provides an in-memory ledger + Redis Map fallback).
+  # Start with: docker compose --profile full up -d
   postgres:
     image: postgres:17-alpine
     container_name: lexgate_postgres
+    profiles: ["full"]
     restart: unless-stopped
     environment:
       POSTGRES_DB: lexgate
@@ -26,21 +43,13 @@ services:
   redis:
     image: redis:7-alpine
     container_name: lexgate_redis
+    profiles: ["full"]
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
     volumes:
       - redis_storage:/data
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: lexgate_ollama
-    restart: unless-stopped
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_models:/root/.ollama
 
 volumes:
   qdrant_storage:

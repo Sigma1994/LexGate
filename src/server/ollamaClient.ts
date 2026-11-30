@@ -51,7 +51,7 @@ function getOllamaUrl(): string {
 
 export function getOllamaModels(): { chatModel: string; embedModel: string } {
   return {
-    chatModel: (process.env.OLLAMA_MODEL ?? 'llama3.1:8b').trim() || 'llama3.1:8b',
+    chatModel: (process.env.OLLAMA_MODEL ?? 'llama3.2:3b').trim() || 'llama3.2:3b',
     embedModel: (process.env.OLLAMA_EMBED_MODEL ?? 'nomic-embed-text').trim() || 'nomic-embed-text',
   };
 }
@@ -245,7 +245,7 @@ export async function ollamaGenerateGroundedAnswer(
         { role: 'user', content: promptPayload },
       ],
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(90_000),
   });
 
   if (!res.ok) {

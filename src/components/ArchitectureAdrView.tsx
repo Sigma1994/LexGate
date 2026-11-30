@@ -169,7 +169,7 @@ git pull origin main`,
       'Copy .env.example to .env (PowerShell: Copy-Item .env.example .env | CMD: copy .env.example .env) and confirm these settings—leaving QDRANT_API_KEY empty for local Docker Qdrant:',
     code: `LLM_PROVIDER=auto
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.1:8b
+OLLAMA_MODEL=llama3.2:3b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 QDRANT_URL=http://localhost:6333
 QDRANT_COLLECTION=lexgate_policies
@@ -178,36 +178,36 @@ REDIS_URL=redis://localhost:6379
 REDIS_TTL_SECONDS=3600
 GEMINI_API_KEY=MY_GEMINI_API_KEY
 LOAD_STARTER_CORPUS=true`,
-    note: 'LLM_PROVIDER=auto uses local Ollama (llama3.1:8b) automatically whenever http://localhost:11434 is reachable (0 outbound bytes). Leave QDRANT_API_KEY empty for local Docker Qdrant. Set LOAD_STARTER_CORPUS=false if you want to boot with an empty Policy Library (0 starter docs) containing only your own uploaded files.',
+    note: 'LLM_PROVIDER=auto uses local Ollama (llama3.2:3b, sized for 8GB RAM laptops) automatically whenever http://localhost:11434 is reachable (0 outbound bytes). Leave QDRANT_API_KEY empty for local Docker Qdrant. Set LOAD_STARTER_CORPUS=false to boot with an empty Policy Library (0 starter docs).',
   },
   {
     id: 'step-4',
     step: 'Step 4',
-    title: 'Start Qdrant, PostgreSQL 17, Redis & Ollama via Docker',
+    title: 'Start Slim Docker (Qdrant & Ollama Only)',
     summary:
-      'Ensure Docker Desktop is running, then start all four services in docker-compose.yml (Qdrant on 6333/6334, PostgreSQL 17 on 5432, Redis on 6379, Ollama on 11434):',
+      'Ensure Docker Desktop is running, then launch Qdrant (6333/6334) and Ollama (11434). PostgreSQL and Redis are optional (--profile full) since Node includes an in-memory ledger and epoch Map cache:',
     code: `docker compose up -d
 docker compose ps`,
-    note: 'If the native Windows Ollama tray app is already running on port 11434, Quit it from the system tray so lexgate_ollama can bind cleanly (or keep it and pull models directly in Windows Ollama).',
+    note: 'To run all 4 services (including PostgreSQL 17 and Redis) on 16GB+ machines, use: docker compose --profile full up -d. If the native Windows Ollama tray app is running on port 11434, Quit it so lexgate_ollama binds cleanly.',
   },
   {
     id: 'step-5',
     step: 'Step 5',
-    title: 'Pull Default Ollama LLM & Embedding Models',
+    title: 'Pull 8GB-Friendly 3B Ollama LLM & Embedding Models',
     summary:
-      'Download llama3.1:8b (~4.9 GB chat/synthesis) and nomic-embed-text (~274 MB 768-dim embeddings) into the lexgate_ollama container (run one line at a time in Windows PowerShell):',
-    code: `docker exec lexgate_ollama ollama pull llama3.1:8b
+      'Download llama3.2:3b (~2.0 GB chat/synthesis) and nomic-embed-text (~274 MB 768-dim embeddings) into lexgate_ollama (run one line at a time in Windows PowerShell):',
+    code: `docker exec lexgate_ollama ollama pull llama3.2:3b
 docker exec lexgate_ollama ollama pull nomic-embed-text
 docker exec lexgate_ollama ollama list`,
+    note: 'If your laptop has under 3 GB free RAM, switch OLLAMA_MODEL=qwen2.5:1.5b (~1.1 GB). On 16GB+ machines you can switch to llama3.1:8b.',
   },
   {
     id: 'step-6',
     step: 'Step 6',
     title: 'Verify Local Services Are Reachable on Windows',
-    summary: 'Confirm Qdrant, Ollama, and Redis respond locally before launching Node:',
+    summary: 'Confirm Qdrant and Ollama respond locally before launching Node:',
     code: `Invoke-RestMethod http://localhost:6333/collections
-Invoke-RestMethod http://localhost:11434/api/tags
-docker exec lexgate_redis redis-cli ping`,
+Invoke-RestMethod http://localhost:11434/api/tags`,
   },
   {
     id: 'step-7',
@@ -225,9 +225,9 @@ npm run dev`,
     title: 'Verify Connections in the Web UI',
     summary: 'Confirm live wiring inside LexGate once http://localhost:3000 loads:',
     bullets: [
-      'Open "Ask Questions" and inspect "Connected LLMs, Vector Databases & Fallback Diagnostic Log": Ollama LLM, Qdrant Vector DB, and Redis Cache should all read Connected.',
-      'Run a question and check the "Tools Used" strip: it should show ollama/llama3.1:8b, Live Qdrant HTTP (lexgate_policies), and Ollama nomic-embed-text (768d).',
-      'Run the exact same question again: Stage 1 should report HIT (Live Redis).',
+      'Open "Ask Questions" and inspect "Connected LLMs, Vector Databases & Fallback Diagnostic Log": Ollama LLM and Qdrant Vector DB should read Connected (Memory Cache runs cleanly unless --profile full is used).',
+      'Run a question and check the "Tools Used" strip: it should show ollama/llama3.2:3b, Live Qdrant HTTP (lexgate_policies), and Ollama nomic-embed-text (768d).',
+      'Run the exact same question again: Stage 1 should report Cache HIT.',
       'Visit http://localhost:6333/dashboard to inspect the lexgate_policies vector collection in Qdrant.',
     ],
   },
@@ -251,9 +251,9 @@ python scripts/ingest_pdfs.py --dir ./pdfs --parser pymupdf --sensitivity compli
 docker compose start`,
     bullets: [
       'Stop Node with Ctrl + C; docker compose stop preserves pulled Ollama models and Qdrant volumes.',
-      'Port conflict check on Windows: run netstat -ano | findstr :11434 (or :6333, :6379, :5432, :3000) to locate conflicting local services.',
+      'Port conflict check on Windows: run netstat -ano | findstr :11434 (or :6333, :3000) to locate conflicting local services.',
       'If PowerShell blocks .venv activation: run Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned once.',
-      'On CPU-only laptops under 16 GB RAM, switch OLLAMA_MODEL=llama3.2:3b in .env and pull llama3.2:3b for faster responses.',
+      'If 8GB RAM feels tight with browser tabs open, pull qwen2.5:1.5b (~1.1 GB) and set OLLAMA_MODEL=qwen2.5:1.5b in .env.',
     ],
   },
 ];

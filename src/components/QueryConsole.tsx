@@ -248,7 +248,7 @@ export const QueryConsole: React.FC<QueryConsoleProps> = ({
               <div className="text-[11px] text-slate-400">Default AI Model</div>
               <div className="mt-1 text-sm font-semibold text-slate-100">
                 {executionMode === 'airgapped_local'
-                  ? `Ollama (${runtime?.ollama.chat_model ?? 'llama3.1:8b'})`
+                  ? `Ollama (${runtime?.ollama.chat_model ?? 'llama3.2:3b'})`
                   : runtime?.ollama.available && !runtime?.gemini_configured
                     ? `Ollama (${runtime.ollama.chat_model})`
                     : 'Gemini (gemini-4-hydrogen)'}
@@ -517,7 +517,7 @@ export const QueryConsole: React.FC<QueryConsoleProps> = ({
               <p className="text-[11px] text-slate-500">
                 {executionMode === 'hosted_api'
                   ? 'Only approved text goes to Gemini AI (or Local Ollama automatically when cloned locally).'
-                  : `Routes to local Ollama (${runtime?.ollama.chat_model ?? 'llama3.1:8b'}) with 0 bytes sent outside your network.`}
+                  : `Routes to local Ollama (${runtime?.ollama.chat_model ?? 'llama3.2:3b'}) with 0 bytes sent outside your network.`}
               </p>
               <label className="flex items-center gap-2 pt-1 text-xs text-slate-700 cursor-pointer select-none">
                 <input

@@ -257,6 +257,7 @@ export const IngestionQuarantineView: React.FC<IngestionQuarantineViewProps> = (
       attemptedAutoSummarizeRef.current.add(id);
     }
 
+    const concurrency = runtime?.ollama.available ? 1 : 2;
     const runQueue = async () => {
       let cursor = 0;
       const worker = async () => {
@@ -286,7 +287,7 @@ export const IngestionQuarantineView: React.FC<IngestionQuarantineViewProps> = (
         }
       };
 
-      await Promise.all([worker(), worker()]);
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
     };
 
     void runQueue();

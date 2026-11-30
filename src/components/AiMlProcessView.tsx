@@ -124,7 +124,7 @@ const PIPELINE_STAGES: PipelineStageSpec[] = [
     outputLabel: 'Answer with word-for-word citations or safe abstention',
     failurePrevented: 'Hallucinated numbers, fabricated quotes, prompt injection',
     summary:
-      'Conditions Ollama llama3.1:8b (or Gemini) at temp 0, then runs deterministic Tier 1 quote and Tier 2 numeric checks before displaying.',
+      'Conditions Ollama llama3.2:3b (or Gemini) at temp 0, then runs deterministic Tier 1 quote and Tier 2 numeric checks before displaying.',
   },
 ];
 
@@ -257,12 +257,12 @@ const INSPECT_PRESETS = [
 ];
 
 const DOCKER_QUICKSTART_CMD = `docker compose up -d
-docker exec -it lexgate_ollama ollama pull llama3.1:8b && docker exec -it lexgate_ollama ollama pull nomic-embed-text
+docker exec -it lexgate_ollama ollama pull llama3.2:3b && docker exec -it lexgate_ollama ollama pull nomic-embed-text
 cp .env.example .env && npm install && npm run dev`;
 
 const ENV_LOCAL_BLOCK = `LLM_PROVIDER=auto
 OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.1:8b
+OLLAMA_MODEL=llama3.2:3b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 QDRANT_URL=http://localhost:6333
 QDRANT_COLLECTION=lexgate_policies
@@ -512,7 +512,7 @@ export const AiMlProcessView: React.FC<AiMlProcessViewProps> = ({
             <div className="text-xs font-mono text-slate-200 truncate">
               {runtime?.ollama.available && runtime.ollama.installed_models.length > 0
                 ? runtime.ollama.installed_models.join(', ')
-                : `${runtime?.ollama.chat_model ?? 'llama3.1:8b'} + ${runtime?.ollama.embed_model ?? 'nomic-embed-text'}`}
+                : `${runtime?.ollama.chat_model ?? 'llama3.2:3b'} + ${runtime?.ollama.embed_model ?? 'nomic-embed-text'}`}
             </div>
             <div className="text-[11px] text-slate-400 leading-relaxed">
               {runtime?.ollama.error_reason ?? runtime?.ollama.note ?? 'Default LLM on local clone.'}
@@ -948,7 +948,7 @@ export const AiMlProcessView: React.FC<AiMlProcessViewProps> = ({
                   </p>
                 </div>
                 <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] text-slate-700 leading-relaxed">
-                  <strong>Local vs. Preview:</strong> Locally with <span className="font-mono">docker compose up -d</span>, <span className="font-mono">src/server/redisClient.ts</span> reads/writes real Redis on port <span className="font-mono">6379</span>. In cloud preview, it uses an identical epoch-keyed in-memory Map fallback automatically.
+                  <strong>Local vs. Preview:</strong> By default <span className="font-mono">docker compose up -d</span> starts slim Qdrant + Ollama to fit 8GB RAM laptops, so <span className="font-mono">src/server/redisClient.ts</span> uses the identical epoch-keyed in-memory Map cache automatically. To attach live Redis on port <span className="font-mono">6379</span>, run <span className="font-mono">docker compose --profile full up -d</span>.
                 </div>
               </div>
             </div>

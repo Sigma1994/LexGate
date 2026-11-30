@@ -55,7 +55,7 @@ async function generateSummaryWithOllama(prompt: string): Promise<{ text: string
         { role: 'user', content: prompt },
       ],
     }),
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
